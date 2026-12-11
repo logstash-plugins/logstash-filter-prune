@@ -134,14 +134,14 @@ class LogStash::Filters::Prune < LogStash::Filters::Base
         key = event.sprintf(key)
         value = Regexp.new(event.sprintf(value))
       end
-      if hash[key]
+      unless hash[key].nil? # `false` is a legitimate value
         if hash[key].is_a?(Array)
-          subvalues_to_remove = hash[key].find_all{|x| not x.match(value)}
+          subvalues_to_remove = hash[key].find_all{|x| not x.to_s.match(value)}
           unless subvalues_to_remove.empty?
             fields_to_remove << (subvalues_to_remove.length == hash[key].length ? key : { :key => key, :values => subvalues_to_remove })
           end
         else
-          fields_to_remove << key if not hash[key].match(value)
+          fields_to_remove << key if not hash[key].to_s.match(value)
         end
       end
     end
@@ -151,14 +151,14 @@ class LogStash::Filters::Prune < LogStash::Filters::Base
         key = event.sprintf(key)
         value = Regexp.new(event.sprintf(value))
       end
-      if hash[key]
+      unless hash[key].nil? # `false` is a legitimate value
         if hash[key].is_a?(Array)
-          subvalues_to_remove = hash[key].find_all{|x| x.match(value)}
+          subvalues_to_remove = hash[key].find_all{|x| x.to_s.match(value)}
           unless subvalues_to_remove.empty?
             fields_to_remove << (subvalues_to_remove.length == hash[key].length ? key : { :key => key, :values => subvalues_to_remove })
           end
         else
-          fields_to_remove << key if hash[key].match(value)
+          fields_to_remove << key if hash[key].to_s.match(value)
         end
       end
     end
