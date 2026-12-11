@@ -210,6 +210,56 @@ describe LogStash::Filters::Prune do
     end
   end
 
+  describe "non-string values (#29)" do
+    let(:event_data) do
+      { "bool_true" => true, "bool_false" => false, "int" => 200, "float" => 1.5,
+        "mixed" => [true, 200, 1.5, "text"], "keep" => "kept" }
+    end
+
+    describe "blacklist_values" do
+      let(:config) do
+        { "blacklist_values" => { "bool_true" => "^true$", "bool_false" => "^false$", "int" => "^2", "float" => "^1\\.5$",
+                                  "mixed" => "^(true|200)$", "keep" => "nomatch" } }
+      end
+
+      it "drops fields whose non-string value matches" do
+        expect(event.include?("bool_true")).to be(false)
+        expect(event.include?("bool_false")).to be(false)
+        expect(event.include?("int")).to be(false)
+        expect(event.include?("float")).to be(false)
+      end
+
+      it "removes matching non-string array elements" do
+        expect(event.get("mixed")).to eq([1.5, "text"])
+      end
+
+      it "keeps fields that don't match" do
+        expect(event.get("keep")).to eq("kept")
+      end
+    end
+
+    describe "whitelist_values" do
+      let(:config) do
+        { "whitelist_values" => { "bool_true" => "^true$", "bool_false" => "^true$", "int" => "^2", "float" => "^2",
+                                  "mixed" => "^(true|200)$", "keep" => "kept" } }
+      end
+
+      it "keeps fields whose non-string value matches" do
+        expect(event.get("bool_true")).to eq(true)
+        expect(event.get("int")).to eq(200)
+      end
+
+      it "drops fields whose non-string value doesn't match" do
+        expect(event.include?("bool_false")).to be(false)
+        expect(event.include?("float")).to be(false)
+      end
+
+      it "keeps only matching non-string array elements" do
+        expect(event.get("mixed")).to eq([true, 200])
+      end
+    end
+  end
+
   describe "blacklist_values" do
 
     let(:config) do
