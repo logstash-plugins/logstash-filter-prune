@@ -1,5 +1,5 @@
 ## 3.0.5
-  - Fixed `NoMethodError` crash when `blacklist_values` or `whitelist_values` met non-string field values such as booleans and numbers [#29](https://github.com/logstash-plugins/logstash-filter-prune/issues/29)
+  - Fixed `NoMethodError` crash when `blacklist_values` or `whitelist_values` met non-string field values such as booleans and numbers [#32](https://github.com/logstash-plugins/logstash-filter-prune/pull/32)
 
 ## 3.0.4
   - Fixed regex to prevent Exception in sprintf call [#25](https://github.com/logstash-plugins/logstash-filter-prune/pull/25)
